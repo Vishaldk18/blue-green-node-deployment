@@ -1,54 +1,60 @@
+
+# 🚀 Blue‑Green Deployment with Node.js, Nginx & Docker (Zero Downtime)
+
+This project demonstrates a **production‑grade Blue‑Green Deployment** setup using **Node.js**, **Nginx (Reverse Proxy)**, and **Docker Compose**, deployed on AWS EC2 with **zero downtime** during version switches.
+
 ---
- 
-🚀 Blue-Green Deployment with Node.js, Nginx & Docker (Zero Downtime)
- 
-This project demonstrates a production-style Blue-Green Deployment strategy using Node.js, Nginx (Reverse Proxy), and Docker Compose, deployed on an AWS EC2 instance with zero downtime traffic switching.
- 
- 
+
+## 📌 Problem Statement
+
+In real-world production environments, updating applications must **not impact users**.  
+Blue‑Green Deployment solves this by running **two identical environments**:
+
+- **Blue (current production version)**
+- **Green (new version)**
+
+Traffic is switched instantly using **Nginx**, ensuring:
+
+✔ No downtime  
+✔ No connection drops  
+✔ Instant rollback capability  
+
 ---
- 
-📌 Problem Statement
- 
-In production environments, deploying a new version of an application should not interrupt users.
-This project solves that by implementing Blue-Green Deployment, allowing instant traffic switching and rollback without service downtime.
- 
- 
+
+## 🧠 Concepts Demonstrated
+
+- Blue‑Green Deployment Strategy  
+- Nginx Reverse Proxy  
+- Dockerized Node.js apps  
+- Zero‑downtime configuration reload  
+- DevOps Deployment Workflow  
+- AWS EC2 Hosting  
+
 ---
- 
-🧠 Concepts Demonstrated
- 
-Blue-Green Deployment Strategy
- 
-Nginx as Reverse Proxy
- 
-Docker container networking
- 
-Zero-downtime configuration reload
- 
-Real-world DevOps deployment workflow
- 
- 
- 
----
+
+## 🏗️ Architecture Overview
+
 ```
-🏗️ Architecture Overview
- 
 User Browser
-↓
+      │
+      ▼
 EC2 Public IP :80
-↓
-Nginx (Reverse Proxy)
-↓
-Blue App (v1) OR Green App (v2)
- 
-Only one application version receives traffic at a time.
-Traffic switching happens at the Nginx level, not by restarting applications.
-``` 
- 
----
+      │
+      ▼
+Nginx Reverse Proxy
+      │
+      ├── Blue App (v1)
+      └── Green App (v2)
 ```
-📁 Project Structure
- 
+
+Only **one environment** receives traffic at any moment.  
+Traffic switching is done **only at Nginx level**, without restarting applications.
+
+---
+
+## 📁 Project Structure
+
+```
 blue-green-node-deployment/
 ├── app-blue/
 │   ├── app.js
@@ -66,185 +72,149 @@ blue-green-node-deployment/
 │   └── nginx.conf
 ├── docker-compose.yml
 └── README.md
-
-``` 
- 
----
- 
-🚀 How to Run the Project
- 
-1️⃣ Clone Repository
-
 ```
+
+---
+
+## 🚀 Getting Started
+
+### 1️⃣ Clone the Repository
+
+```bash
 git clone <your-repo-url>
 cd blue-green-node-deployment
-
 ```
- 
----
- 
-2️⃣ Start All Services
 
-``` 
+---
+
+### 2️⃣ Start All Services
+
+```bash
 docker-compose up -d --build
-
 ```
- 
-This command:
- 
-Builds Blue and Green Node.js applications
- 
-Starts Nginx reverse proxy
- 
-Creates a private Docker network
- 
-Runs all services in detached mode
- 
- 
- 
+
+This will:
+
+- Build Blue & Green Node.js containers  
+- Start Nginx reverse proxy  
+- Create Docker network  
+- Run everything in background  
+
 ---
- 
-3️⃣ Access Application
- 
+
+### 3️⃣ Access the Application
+
 Open in browser:
 
-``` 
+```
 http://<EC2_PUBLIC_IP>
-
 ```
- 
-You should see the BLUE version (v1) running.
- 
- 
+
+You should see the **Blue Version (v1)** running.
+
 ---
- 
-🔄 Zero-Downtime Deployment (Traffic Switch)
- 
-Step 1: Update Nginx Configuration
- 
-Edit the file:
- 
-nginx/nginx.conf
- 
-Change from:
 
-``` 
-server blue:3000;
- 
-#server green:3000;
+## 🔄 Zero‑Downtime Deployment (Traffic Switch)
 
-```
- 
-To:
+### Step 1: Modify Nginx Configuration
 
-```
+Edit `nginx/nginx.conf`
+
+**Switching from Blue → Green**
+
+```nginx
 #server blue:3000;
- 
 server green:3000;
-
 ```
- 
----
- 
-Step 2: Reload Nginx (No Downtime)
 
-``` 
+**(Original)**
+
+```nginx
+server blue:3000;
+#server green:3000;
+```
+
+---
+
+### Step 2: Reload Nginx (No Downtime)
+
+```bash
 docker exec nginx nginx -s reload
+```
 
-``` 
- 
----
- 
-✅ Result
- 
-Traffic instantly switches to GREEN version (v2)
- 
-No container restarts
- 
-No broken connections
- 
-Zero downtime deployment
- 
- 
- 
----
- 
-⏪ Rollback Strategy
- 
-To rollback:
- 
-1. Switch Nginx config back to Blue
- 
- 
-2. Reload Nginx again
- 
- 
- 
-Rollback completes in seconds.
- 
- 
----
- 
-🧪 Useful Commands
- 
-Check running containers:
+✔ No container restarts  
+✔ No downtime  
+✔ Instant traffic switch  
 
-``` 
+---
+
+## ⏪ Rollback Strategy
+
+To revert to the previous version:
+
+1. Change config back to Blue:
+   ```nginx
+   server blue:3000;
+   #server green:3000;
+   ```
+2. Reload Nginx:
+   ```bash
+   docker exec nginx nginx -s reload
+   ```
+
+Rollback takes **seconds**.
+
+---
+
+## 🧪 Useful Commands
+
+### Check Running Containers
+
+```bash
 docker ps
+```
 
-``` 
+### View Logs
 
-View logs:
-
-``` 
+```bash
 docker logs nginx
 docker logs blue
 docker logs green
-
 ```
 
-Stop all services:
+### Stop All Services
 
-``` 
+```bash
 docker-compose down
+```
 
-``` 
- 
 ---
- 
-🏁 Outcome
- 
-Production-like deployment workflow
- 
-Zero downtime application releases
- 
-Simple and cost-effective solution
- 
-Strong DevOps portfolio project
- 
- 
- 
----
- 
-📌 Future Enhancements
- 
-Health checks before traffic switching
- 
-Canary deployment
- 
-CI/CD using GitHub Actions
- 
-HTTPS with Let’s Encrypt
- 
-Monitoring and centralized logging
- 
- 
- 
----
- 
-🙌 Author
- 
-Vishal Khairnar
 
- 
+## 🏁 Outcome
+
+By the end of this project, you achieve:
+
+- Production-like deployment workflow  
+- Zero downtime releases  
+- Fast rollback mechanism  
+- Dockerized micro environments  
+- Strong DevOps portfolio project  
+
+---
+
+## 📌 Future Enhancements
+
+- Health checks before switching traffic  
+- Canary Deployments  
+- CI/CD with GitHub Actions  
+- HTTPS (Let’s Encrypt)  
+- Monitoring & Centralized Logging  
+
+---
+
+## 🙌 Author
+
+**Vishal Khairnar**  
+DevOps & Cloud Enthusiast
+
 ---
